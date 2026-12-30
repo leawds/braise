@@ -1,0 +1,41 @@
+/* Lecteur de musique */
+#musique{position:fixed;right:20px;bottom:18px;z-index:7;width:352px;border-radius:16px;background:color-mix(in oklab,var(--ombre) 95%,#000);border:1px solid var(--trait);box-shadow:0 14px 40px rgb(0 0 0/.5);overflow:hidden;}
+.mu-b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;opacity:.82;transition:background .18s,transform .18s}.mu-b:hover{background:rgb(248 240 227/.12);opacity:1}.mu-b:active{transform:scale(.92)}.mu-b[aria-pressed=true]{color:var(--feu);opacity:1}.mu-fav[aria-pressed=true] path,.mu-liste .mu-b[aria-pressed=true] path{fill:currentColor}
+.mu-play{background:var(--clair);color:var(--ombre);opacity:1}.mu-play:hover{background:#fff}.mu-play path{fill:currentColor}
+.mu-lecteur{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr) auto auto;align-items:center;gap:0 11px;padding:10px 8px 12px 10px}
+.mu-art{position:relative;width:52px;height:52px;border-radius:9px;overflow:hidden;background:#000}.mu-art img{width:100%;height:100%;object-fit:cover;display:block}.mu-yt{position:absolute;inset:0;opacity:0;transition:opacity .5s;pointer-events:none}.mu-yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.mu-txt{min-width:0;display:block}.mu-txt strong,.mu-txt span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mu-txt strong{font-weight:600;font-size:15px;line-height:1.35}.mu-txt span{font-size:13.5px;color:var(--doux)}
+.mu-cmd{display:flex;align-items:center;gap:1px}.mu-sec,.mu-fav,.mu-vol{display:none}
+.mu-temps{position:absolute;left:0;right:0;bottom:0;height:4px}.mu-temps span{display:none}
+.mu-barre,.mu-vol input{appearance:none;-webkit-appearance:none;display:block;width:100%;height:16px;margin:0;background:none;cursor:pointer}
+.mu-temps .mu-barre{position:absolute;bottom:-6px}
+.mu-barre::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--feu) calc(var(--r,0)*100%),rgb(248 240 227/.2) 0)}
+.mu-vol input::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:rgb(248 240 227/.28)}
+.mu-barre::-webkit-slider-thumb,.mu-vol input::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;margin-top:-4px;border-radius:50%;background:var(--clair);opacity:0;transition:opacity .15s}.mu-vol input::-webkit-slider-thumb,.mu-barre:hover::-webkit-slider-thumb,.mu-barre:focus-visible::-webkit-slider-thumb{opacity:1}
+.mu-panneau{display:grid;grid-template-rows:0fr;height:0;overflow:hidden}
+/* ouvert */
+#musique.ouvert{width:400px;animation:mu-ouvre .38s cubic-bezier(.16,1,.3,1)}@keyframes mu-ouvre{from{transform:translateY(26px);opacity:.4}}
+.ouvert .mu-panneau{height:min(360px,calc(100vh - 440px));min-height:150px;grid-template-rows:auto minmax(0,1fr) auto}
+.mu-onglets{display:flex;gap:1px;padding:12px 12px 9px;overflow-x:auto;scrollbar-width:none}.mu-onglets button{flex:none;white-space:nowrap;padding:5px 9px;border-radius:99px;font-size:13.5px;font-weight:600;opacity:.78}.mu-onglets button:hover{opacity:1;background:rgb(248 240 227/.1)}.mu-onglets [aria-pressed=true]{background:var(--clair);color:var(--ombre);opacity:1}
+.mu-liste{list-style:none;margin:0;padding:0 6px;overflow-y:auto;scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:rgb(248 240 227/.3) transparent}.mu-liste li{display:flex;align-items:center;border-radius:9px}.mu-liste li:hover{background:rgb(248 240 227/.08)}.mu-liste li>button:first-child{flex:1;min-width:0;display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:11px;align-items:center;padding:6px 4px 6px 7px}.mu-liste img{width:42px;height:42px;border-radius:6px;object-fit:cover}.mu-liste strong,.mu-liste span span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mu-liste strong{font-weight:550;font-size:15px}.mu-liste span span,.mu-liste .num{font-size:13.5px;color:var(--doux)}.mu-liste [aria-current] strong{color:var(--feu)}.mu-liste .mu-b{opacity:.4}.mu-liste li:hover .mu-b,.mu-liste .mu-b[aria-pressed=true]{opacity:1}.mu-liste .morte{opacity:.4}.mu-vide{padding:14px 10px;color:var(--doux);font-size:14.5px}
+.mu-ajout{display:flex;gap:8px;padding:9px 12px 11px}.mu-ajout input{flex:1;min-width:0;padding:7px 12px;font-size:14px}
+.ouvert .mu-lecteur{grid-template-columns:minmax(0,1fr) auto auto;border-top:1px solid var(--trait);padding:12px 14px 13px;row-gap:9px}
+.ouvert .mu-art{grid-column:1/-1;width:100%;height:auto;aspect-ratio:16/6;border-radius:11px}.ouvert .mu-yt{inset:-40% 0}.ouvert.yt.vit .mu-yt{opacity:1}.ouvert .mu-art img{transform:scale(1.02)}
+.ouvert .mu-fav{display:grid}.ouvert .mu-plie{grid-row:2;grid-column:3}.ouvert .mu-txt{grid-row:2;grid-column:1}.ouvert .mu-fav{grid-row:2;grid-column:2}
+.ouvert .mu-temps{position:static;grid-column:1/-1;height:auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;grid-row:3}.ouvert .mu-temps span{display:block;font-size:13px;color:var(--doux);min-width:30px}.ouvert .mu-temps .mu-barre{position:static}
+.ouvert .mu-cmd{grid-column:1/-1;grid-row:4;justify-content:center;gap:9px}.ouvert .mu-sec{display:grid}.ouvert .mu-play{width:44px;height:44px}
+.ouvert .mu-vol{display:grid;grid-template-columns:auto minmax(0,1fr);gap:11px;align-items:center;grid-column:1/-1;grid-row:5}
+/* dans le labo : une pastille, pour laisser les feuilles tranquilles */
+.en-labo #musique:not(.ouvert){width:54px;right:26px;bottom:78px;border-radius:50%}.en-labo #musique:not(.ouvert) .mu-lecteur{display:block;padding:0}.en-labo #musique:not(.ouvert) .mu-lecteur>:not(.mu-art):not(.mu-plie){display:none}.en-labo #musique:not(.ouvert) .mu-art{width:52px;height:52px;border-radius:50%}.en-labo #musique:not(.ouvert) .mu-plie{position:absolute;inset:0;width:100%;height:100%;opacity:0}.en-labo #musique:not(.ouvert) .mu-plie:hover{opacity:1;background:rgb(0 0 0/.55)}.en-labo #musique:not(.ouvert).joue .mu-art img{animation:tourne 14s linear infinite}@keyframes tourne{to{transform:rotate(1turn)}}
+.en-labo #musique.ouvert{bottom:78px}
+/* le chrono de session : à gauche, réduit à l'heure en plein écran, dans la barre du haut pendant l'étude */
+#dock-session{left:20px;bottom:18px;transform:none;max-width:calc(100vw - 420px)}#dock-session .dock-time{cursor:pointer}
+#dock-session.mini{padding:7px 14px;gap:9px}#dock-session.mini>:not(.dock-dot):not(.dock-time){display:none}#dock-session.mini .dock-time{font-size:17px;color:var(--clair)}
+.en-labo #dock-session{left:50%;top:11px;bottom:auto;transform:translateX(-50%);max-width:calc(100vw - 40px);padding:7px 14px;gap:9px}.en-labo #dock-session:not(.large)>:not(.dock-dot):not(.dock-time){display:none}.en-labo #dock-session .dock-time{font-size:17px;color:var(--clair)}.en-labo #dock-session.large.mini>*{display:revert}
+body.has-dock.en-labo #labo{padding-bottom:0}
+body.en-sanctuaire #musique{z-index:7}.repos #musique{opacity:0;transition:opacity .9s}
+main{scroll-padding-bottom:110px}#vue .page{padding-bottom:110px}
+@media(max-width:1120px){#dock-session{padding:7px 14px;gap:9px}body:not(.en-labo) #dock-session:not(.mini)>:not(.dock-dot):not(.dock-time){display:none}body:not(.en-labo) #dock-session.mini>*{display:revert!important}#dock-session.mini{z-index:8;max-width:calc(100vw - 40px)}}
+@media(max-width:940px){#musique:not(.ouvert){width:300px}}
+@media(prefers-reduced-motion:reduce){#musique,.mu-art img{transition:none!important;animation:none!important}}
+@media print{#musique{display:none!important}}

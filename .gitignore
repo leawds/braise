@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+build/
+dist/
+tests/
+.venv/
+
+# Jamais en public : données, clés, documents de cours
+data/
+vault/
+*.db
+*.db-*
+.env
+sources/
+*.pdf
+*.pptx
+*.ppsx
+*.zip
+*.exe

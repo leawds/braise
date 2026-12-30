@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>BraisePill</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #141416; color: #f6efe6;
+    font: 500 13.5px/1.35 "Segoe UI", system-ui, sans-serif;
+  }
+  .shell {
+    position: relative; width: 100%; height: 100%;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,0.085) 0%, rgba(255,255,255,0) 44px),
+      linear-gradient(0deg, rgba(0,0,0,0.22) 0%, rgba(0,0,0,0) 36px),
+      #141416;
+    border: 1px solid rgba(255,255,255,0.13);
+    border-radius: 21px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
+    display: flex; flex-direction: column;
+    transition: border-color .22s ease;
+  }
+  .shell.compact { border-radius: 15px; }
+  .shell.expanded { border-radius: 22px; }
+  .shell.paused { border-color: rgba(255, 164, 92, 0.78); box-shadow: inset 0 0 0 1px rgba(255, 164, 92, 0.35); }
+  .shell.distracted { border-color: rgba(242, 110, 80, 0.9); }
+
+  /* Capsule row */
+  .capsule {
+    height: 40px; min-height: 40px; width: 100%;
+    padding: 0 7px 0 9px;
+    display: flex; align-items: center; gap: 6px;
+    cursor: grab;
+  }
+  .capsule:active { cursor: grabbing; }
+
+  /* Compact (default resting) state: ultra-discreet tiny capsule with flame + clock only */
+  .shell.compact .capsule {
+    height: 28px; min-height: 28px;
+    padding: 0 10px;
+    justify-content: center;
+    gap: 6px;
+  }
+  .shell.compact .grip,
+  .shell.compact .tag,
+  .shell.compact .spacer,
+  .shell.compact .btn { display: none !important; }
+  .shell.compact .flame { width: 13px; height: 13px; }
+  .shell.compact .clock { font-size: 13px; }
+
+  /* Subtle drag grip visible on hover */
+  .grip {
+    width: 10px; height: 16px; flex: none;
+    color: rgba(246,239,230,0.34);
+    display: grid; place-items: center;
+    transition: color .15s;
+  }
+  .capsule:hover .grip { color: rgba(246,239,230,0.65); }
+
+  .flame {
+    width: 15px; height: 15px; flex: none;
+    color: #ffa45c; filter: drop-shadow(0 0 6px rgba(255,164,92,0.55));
+    transition: color .2s;
+  }
+  .shell.deep .flame { color: #4fd8a0; filter: drop-shadow(0 0 6px rgba(79,216,160,0.55)); }
+  .shell.distracted .flame { color: #ff6b57; filter: drop-shadow(0 0 8px rgba(255,107,87,0.75)); animation: pulse 1.1s ease-in-out infinite; }
+  .shell.paused .flame { color: #ffd17a; animation: pulse 2.2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
+
+  .clock {
+    font: 600 14px/1 Consolas, "Cascadia Mono", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.3px;
+    color: #fbf5ec;
+  }
+  .shell.paused .clock { opacity: .72; animation: pulse 2.2s ease-in-out infinite; }
+
+  .tag {
+    font-size: 11px; font-weight: 700; letter-spacing: .04em;
+    padding: 2px 7px; border-radius: 99px;
+    background: rgba(255,255,255,0.08); color: rgba(246,239,230,0.82);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 96px;
+  }
+  .shell.distracted .tag { background: rgba(255,107,87,0.22); color: #ffb3a7; }
+  .shell.deep .tag { background: rgba(79,216,160,0.16); color: #9ff0cc; }
+
+  .spacer { flex: 1; }
+
+  .btn {
+    width: 26px; height: 26px; border: 0; border-radius: 99px;
+    display: grid; place-items: center; flex: none;
+    background: rgba(255,255,255,0.09); color: #f6efe6;
+    cursor: pointer; transition: background .14s, transform .1s, color .14s;
+  }
+  .btn:hover { background: rgba(255,255,255,0.18); }
+  .btn:active { transform: scale(.9); }
+  .btn.resume { background: #ffa45c; color: #190e06; }
+  .btn.resume:hover { background: #ffb87e; }
+  .btn.stop { background: rgba(255,107,87,0.22); color: #ff9e90; }
+  .btn.stop:hover { background: rgba(255,107,87,0.36); color: #fff; }
+  .btn svg { width: 12px; height: 12px; display: block; transition: transform .22s ease; }
+  .shell.expanded .btn.chev svg { transform: rotate(180deg); }
+
+  /* Expanded Dropdown Card */
+  .card {
+    display: none; flex: 1; min-height: 0;
+    border-top: 1px solid rgba(255,255,255,0.09);
+    padding: 14px 16px 14px;
+    flex-direction: column; gap: 11px;
+    overflow: hidden;
+  }
+  .shell.expanded .card { display: flex; }
+
+  .card-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .big-clock {
+    font: 700 32px/1 Consolas, "Cascadia Mono", monospace;
+    font-variant-numeric: tabular-nums; letter-spacing: -1px; color: #fff;
+  }
+  .mod-meta { text-align: right; min-width: 0; }
+  .mod-meta strong { display: block; font-size: 13.5px; color: #ffa45c; }
+  .mod-meta span { display: block; font-size: 12px; color: rgba(246,239,230,0.62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px; }
+
+  .focus-well {
+    background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 13px; padding: 9px 11px; display: grid; gap: 6px;
+  }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .bar { height: 4px; border-radius: 4px; background: rgba(255,255,255,0.12); overflow: hidden; }
+  .bar i { display: block; height: 100%; background: #ffa45c; border-radius: 4px; transition: width .35s; }
+  .shell.deep .bar i { background: #4fd8a0; }
+  .shell.distracted .bar i { background: #ff6b57; }
+
+  .chip-btn {
+    border: 1px solid rgba(255,255,255,0.14); border-radius: 99px;
+    padding: 3px 9px; font-size: 11.5px; font-weight: 600;
+    background: rgba(255,255,255,0.06); color: rgba(246,239,230,0.86);
+    cursor: pointer; white-space: nowrap;
+  }
+  .chip-btn:hover { border-color: #ffa45c; color: #fff; }
+  .chip-btn.on { background: rgba(79,216,160,0.18); border-color: rgba(79,216,160,0.45); color: #9ff0cc; }
+
+  .objs {
+    flex: 1; min-height: 0; overflow: auto;
+    display: grid; gap: 5px; align-content: start;
+    padding-right: 2px;
+  }
+  .objs::-webkit-scrollbar { width: 4px; }
+  .objs::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+  .objs label {
+    display: grid; grid-template-columns: 16px 1fr; gap: 8px;
+    font-size: 12.5px; color: rgba(246,239,230,0.88);
+    padding: 4px 6px; border-radius: 8px; cursor: pointer;
+    background: rgba(255,255,255,0.03);
+  }
+  .objs label:hover { background: rgba(255,255,255,0.07); }
+  .objs input { width: 15px; height: 15px; accent-color: #ffa45c; margin-top: 1px; cursor: pointer; }
+  .objs input:checked + span { opacity: .55; text-decoration: line-through; }
+
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; padding-top: 4px; }
+  .act {
+    border: 1px solid rgba(255,255,255,0.15); border-radius: 12px;
+    padding: 8px 10px; font-size: 12.5px; font-weight: 650;
+    background: rgba(255,255,255,0.07); color: #f6efe6;
+    cursor: pointer; text-align: center; transition: background .15s, border-color .15s;
+  }
+  .act:hover { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.3); }
+  .act.primary {
+    grid-column: 1 / -1;
+    background: #ffa45c; border-color: #ffa45c; color: #1b0e05;
+  }
+  .act.primary:hover { background: #ffb982; }
+</style>
+</head>
+<body>
+  <div class="shell compact" id="shell">
+    <div class="capsule" id="capsule" title="Glisser pour déplacer">
+      <span class="grip" aria-hidden="true">
+        <svg width="8" height="14" viewBox="0 0 8 14" fill="currentColor">
+          <circle cx="2" cy="3" r="1.1"/><circle cx="6" cy="3" r="1.1"/>
+          <circle cx="2" cy="7" r="1.1"/><circle cx="6" cy="7" r="1.1"/>
+          <circle cx="2" cy="11" r="1.1"/><circle cx="6" cy="11" r="1.1"/>
+        </svg>
+      </span>
+      <svg class="flame" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12.7 2.2c.3 2.5-1.1 4.4-2.5 5.8-1.5 1.5-3.2 3.1-3.2 6.2a5.5 5.5 0 0 0 11 0c0-2.6-1.4-4.7-2.8-6.4-.4 1.3-1.2 2.2-2.2 2.5.7-2.2.8-5.1-.3-8.1z"/>
+      </svg>
+      <span class="clock" id="clock">50:00</span>
+      <span class="tag" id="tag">BRAISE</span>
+      <span class="spacer"></span>
+      <button class="btn" id="bPause" title="Pause / Reprendre">
+        <svg id="icoPause" viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="2.5" width="3.5" height="11" rx="1"/><rect x="9.5" y="2.5" width="3.5" height="11" rx="1"/></svg>
+      </button>
+      <button class="btn stop" id="bStop" title="Terminer la session" hidden>
+        <svg viewBox="0 0 16 16" fill="currentColor"><rect x="3.5" y="3.5" width="9" height="9" rx="1.8"/></svg>
+      </button>
+      <button class="btn chev" id="bToggle" title="Ouvrir / Fermer le panneau">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>
+      </button>
+    </div>
+
+    <div class="card" id="card">
+      <div class="card-top">
+        <div class="big-clock" id="bigClock">50:00</div>
+        <div class="mod-meta">
+          <strong id="cMod"></strong>
+          <span id="cTitle">Session en cours</span>
+        </div>
+      </div>
+
+      <div class="focus-well">
+        <div class="row">
+          <span style="font-size:12px;color:rgba(246,239,230,0.75)" id="cApp">Actif : Braise</span>
+          <strong style="font-size:12.5px;color:#ffa45c" id="cPct">100 %</strong>
+        </div>
+        <div class="bar"><i id="cBar" style="width:100%"></i></div>
+        <div class="row" style="margin-top:2px">
+          <button class="chip-btn on" id="bDiscord">Discord autorisé</button>
+          <span style="font-size:11.5px;color:rgba(246,239,230,0.55)" id="cStrikes">0 distraction</span>
+        </div>
+      </div>
+
+      <div class="objs" id="cObjs"></div>
+
+      <div class="actions">
+        <button class="act" id="bOpenMain">Ouvrir Braise</button>
+        <button class="act" id="bSanctuaire">Plein écran</button>
+        <button class="act primary" id="bFinish">Terminer & Vérifier</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let expanded = false;
+let pillMode = "compact";
+let lastState = null;
+
+function applyMode(mode) {
+  pillMode = mode || "compact";
+  expanded = pillMode === "card";
+  const shell = $("shell");
+  shell.classList.toggle("compact", pillMode === "compact");
+  shell.classList.toggle("expanded", pillMode === "card");
+}
+window.__setPillMode = applyMode;
+
+function hms(s) {
+  s = Math.max(0, Math.round(s));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = String(s % 60).padStart(2, "0");
+  return h ? `${h}:${String(m).padStart(2, "0")}:${x}` : `${String(m).padStart(2, "0")}:${x}`;
+}
+
+async function call(path, body) {
+  const r = await fetch("/api/" + path, body === undefined
+    ? { method: "POST" }
+    : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  return r.json().catch(() => ({}));
+}
+
+function render(st) {
+  lastState = st;
+  const f = st.focus || {};
+  const shell = $("shell");
+  applyMode(st.mode || (st.expanded ? "card" : "compact"));
+
+  const rem = (f.planned_sec || 0) - (f.elapsed_sec || 0);
+  const tStr = rem > 0 ? hms(rem) : "+" + hms(-rem);
+  $("clock").textContent = tStr;
+  $("bigClock").textContent = tStr;
+
+  const dis = !f.paused && f.current_status === "distraction";
+  const deep = !f.paused && f.current_status === "deep_work";
+  shell.classList.toggle("paused", !!f.paused);
+  shell.classList.toggle("distracted", dis);
+  shell.classList.toggle("deep", deep);
+
+  const pct = Math.round(f.focus_score ?? 100);
+  const appName = f.current_status === "focused" ? "Braise" : (f.current_app || "Braise").replace(/\.exe$/i, "");
+  $("tag").textContent = dis ? "DISTRACTION" : `${f.module_code || "Braise"} · ${pct}%`;
+  $("cMod").textContent = f.module_code || "Session";
+  $("cTitle").textContent = f.title || "Révision active";
+  $("cApp").textContent = f.paused ? "Session en pause" : `Actif : ${appName}`;
+  $("cPct").textContent = `${pct} %`;
+  $("cBar").style.width = `${pct}%`;
+  $("cStrikes").textContent = `${f.distraction_strikes || 0} distraction${(f.distraction_strikes || 0) > 1 ? "s" : ""}`;
+
+  // Pause / Resume icon & Stop button visibility
+  $("bPause").classList.toggle("resume", !!f.paused);
+  $("icoPause").innerHTML = f.paused
+    ? '<path d="M4.5 2.6l8.8 5.4-8.8 5.4z"/>'
+    : '<rect x="3" y="2.5" width="3.5" height="11" rx="1"/><rect x="9.5" y="2.5" width="3.5" height="11" rx="1"/>';
+  $("bStop").hidden = !f.paused;
+
+  // Discord quick toggle
+  const discBtn = $("bDiscord");
+  discBtn.classList.toggle("on", !!f.allow_discord);
+  discBtn.textContent = f.allow_discord ? "Discord autorisé" : "Discord bloqué";
+
+  // Objectives (only re-render when changed)
+  const objs = st.objectives || [];
+  const sig = JSON.stringify(objs);
+  if ($("cObjs").dataset.sig !== sig) {
+    $("cObjs").dataset.sig = sig;
+    $("cObjs").innerHTML = objs.length
+      ? objs.map((o) => `<label><input type="checkbox" data-oid="${o.id}" ${o.done ? "checked" : ""}><span>${o.text.replace(/</g, "&lt;")}</span></label>`).join("")
+      : `<div style="font-size:12px;color:rgba(246,239,230,0.45);padding:6px 2px">Aucun objectif lié à ce créneau.</div>`;
+  }
+}
+
+async function poll() {
+  try {
+    const r = await fetch("/api/pill/state");
+    if (r.ok) render(await r.json());
+  } catch {}
+}
+
+// Instant hover-to-expand signal (paired with Win32 cursor watcher in lanceur.py)
+document.addEventListener("pointerenter", () => {
+  if (pillMode === "compact") call("pill/hover?active=true").catch(() => {});
+});
+document.addEventListener("pointerleave", () => {
+  if (pillMode === "normal") call("pill/hover?active=false").catch(() => {});
+});
+
+// Pure Win32 120 Hz smooth drag anywhere on the capsule outside buttons
+$("capsule").addEventListener("pointerdown", (e) => {
+  if (e.button !== 0 || e.target.closest("button")) return;
+  e.preventDefault();
+  call("pill/drag-start").catch(() => {});
+});
+
+$("bPause").onclick = async () => { await call("focus/pause"); poll(); };
+$("bStop").onclick = async () => { await call("pill/finish"); };
+$("bFinish").onclick = async () => { await call("pill/finish"); };
+$("bOpenMain").onclick = async () => { await call("pill/open-main"); };
+$("bSanctuaire").onclick = async () => { await call("focus/mode", { display_mode: "sanctuaire" }); };
+$("bToggle").onclick = async () => {
+  const res = await call("pill/toggle-card", { expanded: !expanded });
+  if (res && typeof res.expanded === "boolean") {
+    applyMode(res.expanded ? "card" : "normal");
+  }
+  poll();
+};
+$("bDiscord").onclick = async () => {
+  const next = !(lastState?.focus?.allow_discord);
+  await call("focus/mode", { allow_discord: next });
+  poll();
+};
+$("cObjs").addEventListener("change", async (e) => {
+  const oid = e.target.dataset?.oid;
+  if (!oid) return;
+  await call("objectives/toggle", { obj_id: oid, done: e.target.checked });
+  poll();
+});
+
+poll();
+setInterval(poll, 900);
+</script>
+</body>
+</html>

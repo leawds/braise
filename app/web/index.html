@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Braise</title>
+<link rel="icon" href="icone.png"><link rel="preload" href="polices/spectral-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css?v=6"><link rel="stylesheet" href="etude.css?v=9"><link rel="stylesheet" href="musique.css?v=4"></head>
+<body><canvas id="scene" aria-hidden="true"></canvas>
+<header id="haut">
+  <button class="marque" data-v="jour">Braise</button>
+  <nav aria-label="Vues">
+    <button data-v="jour">Aujourd’hui</button>
+    <button data-v="plan">Planning</button>
+    <button data-v="mat">Étudier</button>
+    <button data-v="cartes">Cartes<span id="ncartes"></span></button>
+    <button data-v="prog">Profil FIFA</button>
+  </nav>
+  <div class="droite">
+    <button id="bcarnet" data-a="carnet">Carnet</button>
+    <button data-a="son">Ambiance</button>
+    <button data-v="regl">Réglages</button>
+    <button id="bplein" data-a="plein" aria-pressed="false" aria-label="Plein écran" title="Plein écran (F11)"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5H4.5V9M15 4.5h4.5V9M9 19.5H4.5V15M15 19.5h4.5V15"/></svg></button>
+  </div>
+</header>
+<main id="vue" tabindex="-1"></main>
+<section id="labo" hidden tabindex="-1" aria-label="Labo"></section>
+<section id="dock-session" hidden aria-label="Barre de session en cours"></section>
+<section id="hud" hidden aria-label="Mini-HUD Compagnon"></section>
+<section id="session" hidden aria-label="Session Sanctuaire"></section>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="fl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 .6 9.6 5 0 9.4z" fill="context-stroke"/></marker></defs></svg>
+<section id="musique" aria-label="Musique"></section>
+<aside id="tiroir" hidden aria-label="Panneau"></aside>
+<div id="lecteur" hidden role="dialog" aria-label="Document"></div>
+<p id="info" role="status" hidden></p><audio id="audio" preload="none"></audio>
+<script type="module" src="app.js?v=8"></script></body></html>
